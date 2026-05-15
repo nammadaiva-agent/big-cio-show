@@ -50,6 +50,7 @@ export default function AgendaPage() {
   const [tab, setTab]               = useState<Tab>("overview");
   const [liveSessions, setLive]     = useState<LiveSession[]>([]);
   const [sessionsLoading, setLoading] = useState(true);
+  const [speakFormOpen, setSpeakFormOpen] = useState(false);
 
   useEffect(() => {
     fetch("/api/agenda")
@@ -224,6 +225,43 @@ export default function AgendaPage() {
         @media (max-width: 540px) {
           .bag-themes-grid { grid-template-columns: 1fr; }
           .bag-mapping-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ── SPEAK MODAL ── */
+        .bag-modal-backdrop {
+          position: fixed; inset: 0; z-index: 2000;
+          background: rgba(0,0,0,0.78); backdrop-filter: blur(6px);
+          display: flex; align-items: center; justify-content: center;
+          padding: 24px;
+        }
+        .bag-modal {
+          background: #fff; border-radius: 12px;
+          width: 100%; max-width: 680px; max-height: 90vh;
+          display: flex; flex-direction: column;
+          overflow: hidden;
+          box-shadow: 0 24px 80px rgba(0,0,0,0.60);
+        }
+        .bag-modal-header {
+          display: flex; align-items: center; justify-content: space-between;
+          padding: 18px 24px;
+          border-bottom: 1px solid #e5e7eb;
+          background: #fff; flex-shrink: 0;
+        }
+        .bag-modal-title {
+          font-size: 15px; font-weight: 800;
+          letter-spacing: 0.04em; text-transform: uppercase;
+          color: #111827;
+        }
+        .bag-modal-close {
+          background: none; border: none; cursor: pointer;
+          color: #6b7280; padding: 4px;
+          display: flex; align-items: center; justify-content: center;
+          border-radius: 6px; transition: background 0.15s, color 0.15s;
+        }
+        .bag-modal-close:hover { background: #f3f4f6; color: #111827; }
+        .bag-modal iframe {
+          flex: 1; border: none; width: 100%;
+          min-height: 600px;
         }
       `}</style>
 
@@ -493,7 +531,7 @@ export default function AgendaPage() {
                     Secure Your Delegate Pass
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                   </a>
-                  <Link href="https://share.hsforms.com/17VGEEbEbTyKJfeJncVy0DA1rb8t" className="bcio-btn-outline">Speak at BIG CIO</Link>
+                  <button onClick={() => setSpeakFormOpen(true)} className="bcio-btn-outline">Speak at BIG CIO</button>
                 </div>
               </div>
             </div>
@@ -659,15 +697,30 @@ export default function AgendaPage() {
                 <p style={{ fontSize: 14, color: "var(--text-body)", maxWidth: 480, margin: "0 auto 28px", lineHeight: 1.75 }}>
                   Submissions are reviewed by our editorial team. We prioritise practitioner insights over vendor-led content.
                 </p>
-                <Link href="https://bigcioshow.com/general-enquiry" className="bcio-btn-primary">
+                <button onClick={() => setSpeakFormOpen(true)} className="bcio-btn-primary">
                   Submit Application
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                </Link>
+                </button>
               </div>
             </div>
           </>
         )}
       </div>
+
+      {/* SPEAKER APPLICATION MODAL */}
+      {speakFormOpen && (
+        <div className="bag-modal-backdrop" onClick={() => setSpeakFormOpen(false)}>
+          <div className="bag-modal" onClick={e => e.stopPropagation()}>
+            <div className="bag-modal-header">
+              <span className="bag-modal-title">Speaker Application — BIG CIO Show 2026</span>
+              <button className="bag-modal-close" onClick={() => setSpeakFormOpen(false)} aria-label="Close">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <iframe src="https://share.hsforms.com/17VGEEbEbTyKJfeJncVy0DA1rb8t" title="Speaker Application Form" loading="lazy" />
+          </div>
+        </div>
+      )}
     </>
   );
 }
