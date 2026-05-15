@@ -134,7 +134,7 @@ export default function Navbar() {
         }
         .bcio-mobile-menu a:hover { color: var(--cyan); }
         .bcio-mobile-btns { margin-top: 32px; display: flex; flex-direction: column; gap: 12px; }
-        @media (max-width: 1280px) {
+        @media (max-width: 960px) {
           .bcio-nav-links, .bcio-nav-ctas { display: none; }
           .bcio-nav-awards { display: none; }
           .bcio-hamburger { display: flex; }
