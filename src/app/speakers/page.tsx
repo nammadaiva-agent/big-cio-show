@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 const SPEAKERS = [
@@ -39,6 +39,24 @@ const SPEAK_FORM_URL = "https://share.hsforms.com/17VGEEbEbTyKJfeJncVy0DA1rb8t";
 export default function SpeakersPage() {
   const [hovered, setHovered] = useState<number | null>(null);
   const [formOpen, setFormOpen] = useState(false);
+  const [liveSpeakers, setLiveSpeakers] = useState<{id:string|number; name:string; title:string; company:string; img:string}[]>([]);
+  const [speakersLoading, setSpeakersLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/speakers")
+      .then(r => r.json())
+      .then(data => {
+        if (data.speakers && data.speakers.length > 0) {
+          setLiveSpeakers(data.speakers);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setSpeakersLoading(false));
+  }, []);
+
+  const displaySpeakers = liveSpeakers.length > 0
+    ? liveSpeakers
+    : SPEAKERS.map(s => ({ id: s.name, name: s.name, title: s.title, company: s.org, img: `${BASE}${s.photo}` }));
 
   return (
     <>
@@ -266,10 +284,13 @@ export default function SpeakersPage() {
 
         {/* SPEAKERS GRID */}
         <div className="bsp-body">
+          {speakersLoading ? (
+            <div style={{ padding: "80px 0", textAlign: "center", color: "var(--text-muted)" }}>Loading speakers...</div>
+          ) : (
           <div className="bsp-grid">
-            {SPEAKERS.map((s, i) => (
+            {displaySpeakers.map((s, i) => (
               <div
-                key={s.name}
+                key={s.id}
                 className="bsp-card"
                 onMouseEnter={() => setHovered(i)}
                 onMouseLeave={() => setHovered(null)}
@@ -278,7 +299,7 @@ export default function SpeakersPage() {
                 <div className="bsp-card-top">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`${BASE}${s.photo}`}
+                    src={s.img}
                     alt={s.name}
                     className="bsp-photo"
                     onError={e => {
@@ -289,18 +310,19 @@ export default function SpeakersPage() {
                     }}
                   />
                   <div className="bsp-photo-fallback" style={{ display: "none" }}>
-                    {s.name.split(" ").map(w => w[0]).slice(0, 2).join("")}
+                    {s.name.split(" ").map((w: string) => w[0]).slice(0, 2).join("")}
                   </div>
                   <div className="bsp-photo-overlay" />
                 </div>
                 <div className="bsp-card-body">
                   <div className="bsp-name">{s.name}</div>
                   <div className="bsp-title">{s.title}</div>
-                  <div className="bsp-org">{s.org}</div>
+                  <div className="bsp-org">{s.company}</div>
                 </div>
               </div>
             ))}
           </div>
+          )}
 
           {/* APPLY CTA */}
           <div className="bsp-apply">

@@ -63,6 +63,10 @@ export default function PartnersPage() {
   const [tab, setTab]                   = useState<Tab>("overview");
   const [liveMedia, setLiveMedia]       = useState<LiveEntity[]>([]);
   const [mediaLoading, setMediaLoading] = useState(true);
+  const [liveSponsors, setLiveSponsors] = useState<{category_name: string; entities: {id:number; name:string; image:string; website:string}[]}[]>([]);
+  const [sponsorsLoading, setSponsorsLoading] = useState(true);
+  const [liveExhibitors, setLiveExhibitors] = useState<{category_name: string; entities: {id:number; name:string; image:string; website:string}[]}[]>([]);
+  const [exhibitorsLoading, setExhibitorsLoading] = useState(true);
 
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab") as Tab | null;
@@ -81,6 +85,40 @@ export default function PartnersPage() {
       })
       .catch(() => {})
       .finally(() => setMediaLoading(false));
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/entity?type=1")
+      .then(r => r.json())
+      .then(d => {
+        const cats = d.categorized ?? [];
+        if (cats.length > 0 || (d.uncategorized ?? []).length > 0) {
+          const all = [...cats];
+          if ((d.uncategorized ?? []).length > 0) {
+            all.push({ category_name: "Other Sponsors", entities: d.uncategorized });
+          }
+          setLiveSponsors(all);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setSponsorsLoading(false));
+  }, []);
+
+  useEffect(() => {
+    fetch("/api/entity?type=3")
+      .then(r => r.json())
+      .then(d => {
+        const cats = d.categorized ?? [];
+        if (cats.length > 0 || (d.uncategorized ?? []).length > 0) {
+          const all = [...cats];
+          if ((d.uncategorized ?? []).length > 0) {
+            all.push({ category_name: "Exhibitors", entities: d.uncategorized });
+          }
+          setLiveExhibitors(all);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setExhibitorsLoading(false));
   }, []);
 
   const changeTab = (t: Tab) => {
@@ -601,83 +639,121 @@ export default function PartnersPage() {
             </div>
 
             {/* Current Sponsors */}
-            <div className="bpt-section">
-              <div className="bpt-section-head">
-                <div className="bpt-section-label">Title Sponsors</div>
-                <div className="bpt-section-rule" />
-              </div>
-              <div className="bpt-title-row">
-                {TITLE.map(s => (
-                  <div key={s.name} className="bpt-title-card">
-                    <div className="bpt-title-logo-wrap">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={s.logo} alt={s.name} className="bpt-title-logo" />
-                    </div>
-                    <div>
-                      <div className="bpt-title-name">{s.name}</div>
-                    </div>
-                    <div className="bpt-title-type">{s.type}</div>
-                    <div className="bpt-title-desc">
-                      Exclusive title sponsorship — maximum brand visibility across all event touchpoints, keynote association, and direct access to 500+ senior technology decision-makers.
-                    </div>
+            {sponsorsLoading ? (
+              <div style={{ padding: "48px 0", textAlign: "center", color: "var(--text-muted)", fontSize: 13 }}>Loading sponsors...</div>
+            ) : liveSponsors.length > 0 ? (
+              liveSponsors.map(cat => (
+                <div key={cat.category_name} className="bpt-section">
+                  <div className="bpt-section-head">
+                    <div className="bpt-section-label">{cat.category_name}</div>
+                    <div className="bpt-section-rule" />
                   </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bpt-section">
-              <div className="bpt-section-head">
-                <div className="bpt-section-label">Platinum Partners</div>
-                <div className="bpt-section-rule" />
-              </div>
-              <div className="bpt-logo-grid">
-                {PLATINUM.map(s => (
-                  <div key={s.name} className="bpt-logo-tile">
-                    <div className="bpt-logo-img-wrap">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={s.logo} alt={s.name} className="bpt-logo-img" />
-                    </div>
-                    <div className="bpt-logo-name">{s.name}</div>
+                  <div className="bpt-logo-grid">
+                    {cat.entities.map(e => (
+                      e.website ? (
+                        <a key={e.id} href={e.website} target="_blank" rel="noopener noreferrer" className="bpt-logo-tile" style={{ textDecoration: "none" }}>
+                          <div className="bpt-logo-img-wrap">
+                            {e.image
+                              ? <img src={e.image} alt={e.name} className="bpt-logo-img" />
+                              : <span className="bpt-logo-name">{e.name}</span>
+                            }
+                          </div>
+                          {e.image && <div className="bpt-logo-name">{e.name}</div>}
+                        </a>
+                      ) : (
+                        <div key={e.id} className="bpt-logo-tile">
+                          <div className="bpt-logo-img-wrap">
+                            {e.image
+                              ? <img src={e.image} alt={e.name} className="bpt-logo-img" />
+                              : <span className="bpt-logo-name">{e.name}</span>
+                            }
+                          </div>
+                          {e.image && <div className="bpt-logo-name">{e.name}</div>}
+                        </div>
+                      )
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bpt-section">
-              <div className="bpt-section-head">
-                <div className="bpt-section-label">Gold Partners</div>
-                <div className="bpt-section-rule" />
-              </div>
-              <div className="bpt-logo-grid">
-                {GOLD.map(s => (
-                  <div key={s.name} className="bpt-logo-tile">
-                    <div className="bpt-logo-img-wrap">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={s.logo} alt={s.name} className="bpt-logo-img" />
-                    </div>
-                    <div className="bpt-logo-name">{s.name}</div>
+                </div>
+              ))
+            ) : (
+              /* FALLBACK — static hardcoded data */
+              <>
+                <div className="bpt-section">
+                  <div className="bpt-section-head">
+                    <div className="bpt-section-label">Title Sponsors</div>
+                    <div className="bpt-section-rule" />
                   </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bpt-section">
-              <div className="bpt-section-head">
-                <div className="bpt-section-label">Associate Partners</div>
-                <div className="bpt-section-rule" />
-              </div>
-              <div className="bpt-logo-grid">
-                {ASSOCIATE.map(s => (
-                  <div key={s.name} className="bpt-logo-tile">
-                    <div className="bpt-logo-img-wrap">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={s.logo} alt={s.name} className="bpt-logo-img" />
-                    </div>
-                    <div className="bpt-logo-name">{s.name}</div>
+                  <div className="bpt-title-row">
+                    {TITLE.map(s => (
+                      <div key={s.name} className="bpt-title-card">
+                        <div className="bpt-title-logo-wrap">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={s.logo} alt={s.name} className="bpt-title-logo" />
+                        </div>
+                        <div>
+                          <div className="bpt-title-name">{s.name}</div>
+                        </div>
+                        <div className="bpt-title-type">{s.type}</div>
+                        <div className="bpt-title-desc">
+                          Exclusive title sponsorship — maximum brand visibility across all event touchpoints, keynote association, and direct access to 500+ senior technology decision-makers.
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
+                </div>
+                <div className="bpt-section">
+                  <div className="bpt-section-head">
+                    <div className="bpt-section-label">Platinum Partners</div>
+                    <div className="bpt-section-rule" />
+                  </div>
+                  <div className="bpt-logo-grid">
+                    {PLATINUM.map(s => (
+                      <div key={s.name} className="bpt-logo-tile">
+                        <div className="bpt-logo-img-wrap">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={s.logo} alt={s.name} className="bpt-logo-img" />
+                        </div>
+                        <div className="bpt-logo-name">{s.name}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="bpt-section">
+                  <div className="bpt-section-head">
+                    <div className="bpt-section-label">Gold Partners</div>
+                    <div className="bpt-section-rule" />
+                  </div>
+                  <div className="bpt-logo-grid">
+                    {GOLD.map(s => (
+                      <div key={s.name} className="bpt-logo-tile">
+                        <div className="bpt-logo-img-wrap">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={s.logo} alt={s.name} className="bpt-logo-img" />
+                        </div>
+                        <div className="bpt-logo-name">{s.name}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="bpt-section">
+                  <div className="bpt-section-head">
+                    <div className="bpt-section-label">Associate Partners</div>
+                    <div className="bpt-section-rule" />
+                  </div>
+                  <div className="bpt-logo-grid">
+                    {ASSOCIATE.map(s => (
+                      <div key={s.name} className="bpt-logo-tile">
+                        <div className="bpt-logo-img-wrap">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={s.logo} alt={s.name} className="bpt-logo-img" />
+                        </div>
+                        <div className="bpt-logo-name">{s.name}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
 
             {/* ROI Metrics */}
             <div className="bpt-section">
@@ -773,17 +849,48 @@ export default function PartnersPage() {
                 <div className="bpt-section-label">Exhibition Floor — 2026</div>
                 <div className="bpt-section-rule" />
               </div>
-              <div className="bpt-logo-grid">
-                {[...PLATINUM, ...GOLD].map(s => (
-                  <div key={s.name} className="bpt-logo-tile">
-                    <div className="bpt-logo-img-wrap">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={s.logo} alt={s.name} className="bpt-logo-img" />
+              {exhibitorsLoading ? (
+                <div style={{ padding: "48px 0", textAlign: "center", color: "var(--text-muted)", fontSize: 13 }}>Loading exhibitors...</div>
+              ) : liveExhibitors.length > 0 ? (
+                liveExhibitors.map(cat => (
+                  <div key={cat.category_name} style={{ marginBottom: 32 }}>
+                    {liveExhibitors.length > 1 && (
+                      <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--cyan)", marginBottom: 12 }}>{cat.category_name}</div>
+                    )}
+                    <div className="bpt-logo-grid">
+                      {cat.entities.map(e => (
+                        e.website ? (
+                          <a key={e.id} href={e.website} target="_blank" rel="noopener noreferrer" className="bpt-logo-tile" style={{ textDecoration: "none" }}>
+                            <div className="bpt-logo-img-wrap">
+                              {e.image ? <img src={e.image} alt={e.name} className="bpt-logo-img" /> : <span className="bpt-logo-name">{e.name}</span>}
+                            </div>
+                            {e.image && <div className="bpt-logo-name">{e.name}</div>}
+                          </a>
+                        ) : (
+                          <div key={e.id} className="bpt-logo-tile">
+                            <div className="bpt-logo-img-wrap">
+                              {e.image ? <img src={e.image} alt={e.name} className="bpt-logo-img" /> : <span className="bpt-logo-name">{e.name}</span>}
+                            </div>
+                            {e.image && <div className="bpt-logo-name">{e.name}</div>}
+                          </div>
+                        )
+                      ))}
                     </div>
-                    <div className="bpt-logo-name">{s.name}</div>
                   </div>
-                ))}
-              </div>
+                ))
+              ) : (
+                <div className="bpt-logo-grid">
+                  {[...PLATINUM, ...GOLD].map(s => (
+                    <div key={s.name} className="bpt-logo-tile">
+                      <div className="bpt-logo-img-wrap">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={s.logo} alt={s.name} className="bpt-logo-img" />
+                      </div>
+                      <div className="bpt-logo-name">{s.name}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Exhibition Experience */}
